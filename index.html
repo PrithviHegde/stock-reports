@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Stock reports</title>
+<script>try { if (localStorage.getItem("eqa-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) { /* stay light, like the reports */ }</script>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Reports on Indian companies.">
+<meta property="og:title" content="Stock reports">
+<meta property="og:description" content="Reports on Indian companies.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M7 23V16M13 23V11M19 23V14M25 23V8' stroke='white' stroke-width='3.5'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light; --plane: #f6f6f6; --surface: #fff; --ink: #191919; --line: #d6d6d6; --blue: #1a66c2; --hover: #e4eefb; }
+:root[data-theme="dark"] { color-scheme: dark; --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --line: #474747; --blue: #6aa9f4; --hover: #152538; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--plane); color: var(--ink); font: 19px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 980px; margin: 0 auto; padding: 36px 20px 48px; }
+h1 { font-size: 40px; line-height: 1.15; margin: 0 0 20px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+input { font: inherit; color: inherit; background: var(--surface); width: 100%; min-height: 54px; padding: 8px 16px; border: 1px solid var(--ink); border-radius: 10px; margin-bottom: 16px; }
+ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+li a { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 100%; min-height: 84px; padding: 14px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; color: inherit; text-decoration: none; }
+li a:hover { background: var(--hover); border-color: var(--blue); }
+li strong { display: block; font-size: 22px; line-height: 1.25; }
+li a > span:last-child { color: var(--blue); font-size: 26px; }
+footer { margin-top: 32px; font-size: 17px; }
+[hidden] { display: none !important; }
+@media (max-width: 720px) { main { padding: 22px 14px 32px; } h1 { font-size: 34px; margin-bottom: 14px; } ul { grid-template-columns: 1fr; gap: 10px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Stock reports</h1>
+<ul id="list">
+<li data-find="nmdc ltd india&#x27;s largest iron-ore miner nmdc"><a href="nmdc/"><span><strong>NMDC Ltd</strong>India&#x27;s largest iron-ore miner</span><span aria-hidden="true">›</span></a></li>
+<li data-find="power grid corporation of india ltd india&#x27;s main inter-state electricity transmission company powergrid"><a href="powergrid/"><span><strong>Power Grid Corporation of India Ltd</strong>India&#x27;s main inter-state electricity transmission company</span><span aria-hidden="true">›</span></a></li>
+</ul>
+<p id="none" role="status" hidden>No company matches that.</p>
+<footer>Personal research, not investment advice.</footer>
+</main>
+<script>
+(function () {
+  var q = document.getElementById("q"), items = [].slice.call(document.querySelectorAll("#list li"));
+  if (!q) return;
+  function filter() {
+    var words = q.value.toLowerCase().split(/\s+/), shown = 0;
+    items.forEach(function (li) {
+      var t = li.getAttribute("data-find"), hit = words.every(function (w) { return t.indexOf(w) >= 0; });
+      li.hidden = !hit; shown += hit;
+    });
+    document.getElementById("none").hidden = shown > 0;
+  }
+  q.addEventListener("input", filter); filter();
+})();
+</script>
+</body>
+</html>
