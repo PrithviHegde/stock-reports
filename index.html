@@ -25,6 +25,7 @@ li a { display: flex; align-items: center; justify-content: space-between; gap: 
 li a:hover { background: var(--hover); border-color: var(--blue); }
 li strong { display: block; font-size: 22px; line-height: 1.25; }
 li a > span:last-child { color: var(--blue); font-size: 26px; }
+.cmp { margin: 22px 0 0; } .cmp a { color: var(--blue); display: inline-block; padding: 8px 0; }
 footer { margin-top: 32px; font-size: 17px; }
 [hidden] { display: none !important; }
 @media (max-width: 720px) { main { padding: 22px 14px 32px; } h1 { font-size: 34px; margin-bottom: 14px; } ul { grid-template-columns: 1fr; gap: 10px; } }
@@ -33,13 +34,20 @@ footer { margin-top: 32px; font-size: 17px; }
 <body>
 <main>
 <h1>Stock reports</h1>
+<input id="q" type="search" placeholder="Find a company" aria-label="Find a company" autocomplete="off">
 <ul id="list">
+<li data-find="cams keeps the records for two-thirds of india&#x27;s mutual fund money cams"><a href="cams/"><span><strong>CAMS</strong>Keeps the records for two-thirds of India&#x27;s mutual fund money</span><span aria-hidden="true">›</span></a></li>
 <li data-find="coal india the world&#x27;s largest coal producer coalindia"><a href="coalindia/"><span><strong>Coal India</strong>The world&#x27;s largest coal producer</span><span aria-hidden="true">›</span></a></li>
+<li data-find="hdfc amc manages hdfc mutual fund, one of india&#x27;s largest hdfcamc"><a href="hdfcamc/"><span><strong>HDFC AMC</strong>Manages HDFC Mutual Fund, one of India&#x27;s largest</span><span aria-hidden="true">›</span></a></li>
 <li data-find="hindustan zinc world&#x27;s largest integrated zinc producer hindzinc"><a href="hindzinc/"><span><strong>Hindustan Zinc</strong>World&#x27;s largest integrated zinc producer</span><span aria-hidden="true">›</span></a></li>
+<li data-find="icici prudential amc india&#x27;s largest manager of actively managed funds iciciamc"><a href="iciciamc/"><span><strong>ICICI Prudential AMC</strong>India&#x27;s largest manager of actively managed funds</span><span aria-hidden="true">›</span></a></li>
+<li data-find="nippon india amc the fastest share gainer among the large fund houses nipponamc"><a href="nipponamc/"><span><strong>Nippon India AMC</strong>The fastest share gainer among the large fund houses</span><span aria-hidden="true">›</span></a></li>
 <li data-find="nmdc ltd india&#x27;s largest iron-ore miner nmdc"><a href="nmdc/"><span><strong>NMDC Ltd</strong>India&#x27;s largest iron-ore miner</span><span aria-hidden="true">›</span></a></li>
 <li data-find="power grid corporation of india ltd india&#x27;s main inter-state electricity transmission company powergrid"><a href="powergrid/"><span><strong>Power Grid Corporation of India Ltd</strong>India&#x27;s main inter-state electricity transmission company</span><span aria-hidden="true">›</span></a></li>
+<li data-find="sbi funds management india&#x27;s largest fund house sbifunds"><a href="sbifunds/"><span><strong>SBI Funds Management</strong>India&#x27;s largest fund house</span><span aria-hidden="true">›</span></a></li>
 </ul>
 <p id="none" role="status" hidden>No company matches that.</p>
+<p class="cmp"><a href="fund-managers/">Compare the fund managers side by side ›</a></p>
 <footer>Personal research, not investment advice.</footer>
 </main>
 <script>
