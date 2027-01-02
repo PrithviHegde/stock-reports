@@ -25,6 +25,7 @@
   --good: #0aac23; --good-t: #006c10; --warn: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
   --good-bg: #e3f4e6; --warn-bg: #fff1cf; --serious-bg: #fde6da; --critical-bg: #fbdcdc; --info-bg: #e4eefb;
   --amber-bg: #ffe7a8; --amber-ink: #3d2a00;
+  --t-bad: #b3201f; --t-mid: #8f5a00; --t-good: #006c10;
   --shadow: 0 1px 2px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.06);
 }
 :root[data-theme="dark"] {
@@ -36,6 +37,7 @@
   --seq-1: #1b3a5e; --seq-2: #1f5a9c; --seq-3: #2f7fd6;
   --good-t: #53c556; --good-bg: #12301a; --warn-bg: #3a2f10; --serious-bg: #3d2417; --critical-bg: #3f1b1b; --info-bg: #152538;
   --amber-bg: #5b4300; --amber-ink: #fff2cc;
+  --t-bad: #ff8078; --t-mid: #f2b84b; --t-good: #53c556;
   --shadow: 0 1px 2px rgba(0,0,0,.5);
 }
 @media (prefers-color-scheme: dark) {
@@ -47,7 +49,7 @@
     --iv-bear: #9dc8f7; --iv-base: #338ced; --iv-bull: #1b64be; --iv-fill: rgba(51,140,237,.20);
     --seq-1: #1b3a5e; --seq-2: #1f5a9c; --seq-3: #2f7fd6;
     --good-t: #53c556; --good-bg: #12301a; --warn-bg: #3a2f10; --serious-bg: #3d2417; --critical-bg: #3f1b1b; --info-bg: #152538;
-    --amber-bg: #5b4300; --amber-ink: #fff2cc; --shadow: 0 1px 2px rgba(0,0,0,.5);
+    --amber-bg: #5b4300; --amber-ink: #fff2cc; --t-bad: #ff8078; --t-mid: #f2b84b; --t-good: #53c556; --shadow: 0 1px 2px rgba(0,0,0,.5);
   }
 }
 * { box-sizing: border-box; }
@@ -129,8 +131,13 @@ button.card:hover::after, button.card:focus-visible::after { opacity: 1; }
 .swot .stack { display: flex; flex-direction: column; gap: 8px; }
 .hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: stretch; }
 .score { font-size: 64px; font-weight: 700; line-height: 1; }
+#v-up::before { color: inherit; }
+.scale { position: relative; height: 14px; border-radius: 7px; margin-top: 16px; background: linear-gradient(90deg, var(--critical) 25%, var(--warn) 50%, var(--good) 75%); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.scale > i { position: absolute; top: -7px; width: 8px; height: 24px; margin-left: -6px; border-radius: 6px; background: var(--ink); border: 2px solid var(--surface); box-sizing: content-box; }
+.ends { display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; margin: 8px 0 6px; }
 .zone-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 700; padding: 6px 16px; border-radius: 10px; border: 2px solid var(--ink); }
-.zone-buy { background: var(--good-bg); } .zone-accumulate { background: var(--good-bg); border-style: dashed; } .zone-hold { background: var(--info-bg); } .zone-book_profits { background: var(--serious-bg); }
+.zone-buy { background: var(--good-bg); border-color: var(--t-good); } .zone-accumulate { background: var(--good-bg); border-color: var(--t-good); border-style: dashed; }
+.zone-hold { background: var(--warn-bg); border-color: var(--t-mid); } .zone-book_profits { background: var(--critical-bg); border-color: var(--t-bad); }
 .summary { font-size: 19px; line-height: 1.55; }
 .timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--axis); }
 .timeline li { padding: 4px 0 8px 16px; position: relative; }
@@ -336,6 +343,18 @@ var EQA = (function () {
     return { value: value, pvStage1: pv1, pvTerminal: pvt, terminalShare: value ? pvt / value : null };
   }
 
+  /* One company owned by a holding company (valuation/holding.py): growth holds for 3 years, then fades to gT by year `years`;
+     each year pays out what next year's growth does not need. */
+  function ownedValue(eps, g, roe, years, gT, r) {
+    if (r <= gT) return null;
+    var gr = function (t) { return t <= 3 ? g : t >= years ? gT : g + (gT - g) * (t - 3) / (years - 3); };
+    var pay = function (x) { return Math.min(1 - x / roe, 1); };
+    var pv = 0, e = eps, t, after;
+    for (t = 1; t <= years; t++) { e *= 1 + gr(t); pv += e * pay(gr(t + 1)) / Math.pow(1 + r, t); }
+    after = e * (1 + gT) * pay(gT) / (r - gT) / Math.pow(1 + r, years);
+    return { value: pv + after, after: after, first: eps * (1 + g) * pay(g) };
+  }
+
   function ddmTwoStage(dps0, g1, years, terminalG, r) {
     return dcf(r, terminalG, dps0, g1, years);
   }
@@ -414,6 +433,12 @@ var EQA = (function () {
         res = normalisedEarningsValue(m.roe_n * (1 - h) * x.lease[s], m.bvps, a.r, a.gT, x.payout === undefined ? m.payout_n : x.payout, scenarioGrowth(a.gT, sc.growth_mult, a.r));
       } else if (m.kind === 'justified_pb') {
         res = justifiedPb(m.bvps, m.roe * (1 - h), a.r, scenarioGrowth(a.gT, sc.growth_mult, a.r));
+      } else if (m.kind === 'owned') {
+        res = m.parts.reduce(function (sum, p) {
+          var v = ownedValue(p.eps * (1 - h), Math.min(p.growth[s] + a.g1Shift, p.growth_limit), p.roe, a.years, a.gT, a.r);
+          return sum && v ? { value: sum.value + p.per_share * v.value, after: sum.after + p.per_share * v.after, first: sum.first + p.per_share * v.first } : null;
+        }, { value: 0, after: 0, first: 0 });
+        if (detail && res && s === 'base') detail[name] = { kind: 'ddm', first: res.first, after: res.after };
       } else if (m.kind === 'dcf' || m.kind === 'ddm') {
         g1 = m.g1[s] + a.g1Shift;
         if (x.g1max !== undefined) g1 = Math.min(g1, x.g1max);
@@ -427,7 +452,7 @@ var EQA = (function () {
         out[s] = fin(m[s]) ? m[s] : null;
         continue;
       }
-      out[s] = res ? res.value + (m.plus || 0) : null;      // plus: a fund manager's own investments
+      out[s] = res ? res.value + (m.plus || 0) : null;      // plus: a fund manager's own investments, a holding company's own money
     }
     if (a.scale && a.scale.linked.indexOf(name) >= 0) {
       for (i = 0; i < 3; i++) if (out[SCEN[i]] !== null) out[SCEN[i]] = (out[SCEN[i]] - (m.plus || 0)) * a.scale.factor + (m.plus || 0);
@@ -1000,6 +1025,11 @@ var Charts = (function () {
   var ZN = { buy: 'Buy zone', accumulate: 'Accumulate zone', hold: 'Hold zone', book_profits: 'Book-profits zone' };
   var ZP = { buy: 'The price is low enough to buy.', accumulate: 'A fair price: buy slowly.', hold: 'Priced above our base value: hold, do not add.', book_profits: 'Priced above our high case: consider taking profit.' };
   var ZI = Charts.ZONE;
+  /* sell-to-buy colour: red at -1, amber at 0, green at +1. Words or a sign always say the same thing beside it. */
+  function tone(x) {
+    x = Math.max(-1, Math.min(1, x || 0));
+    return 'color-mix(in oklch, var(--t-mid), var(' + (x < 0 ? '--t-bad' : '--t-good') + ') ' + Math.round(Math.abs(x) * 100) + '%)';
+  }
   function sign(v) { return v > 0 ? 'up' : v < 0 ? 'dn' : ''; }
 
   /* ---------------------------------------------------------------- user assumptions */
@@ -1023,8 +1053,8 @@ var Charts = (function () {
     var left = '';
     if (v.final_score !== null && v.final_score !== undefined) {
       var pos = (v.final_score + 10) / 20 * 100;
-      left = card('score', '<div class="klabel">Overall score</div><div class="score">' + F.n(v.final_score, 1) + '<small style="font-size:20px;font-weight:500"> on a scale of −10 to +10</small></div>' +
-        '<div class="bar" aria-hidden="true" style="position:relative;margin-top:12px"><i style="width:' + pos + '%"></i></div>' +
+      left = card('score', '<div class="klabel">Overall score</div><div class="score"><span style="color:' + tone(v.final_score / 5) + '">' + F.n(v.final_score, 1) + '</span><small style="font-size:20px;font-weight:500"> on a scale of −10 to +10</small></div>' +
+        '<div class="scale" aria-hidden="true"><i style="left:' + pos + '%"></i></div><div class="ends" aria-hidden="true"><span>Sell</span><span>Buy</span></div>' +
         '<p>Business quality ' + F.n(v.quality, 1) + ' out of 10; price against value ' + F.n(v.valuation_subscore, 1) + ' (−5 to +5).' +
         (v.cap !== null && v.cap !== undefined && v.final_score >= v.cap ? ' Capped at ' + v.cap + ': ' + E(v.cap_reason || '') + '.' : '') + '</p>', 'hero-score');
     }
@@ -1034,7 +1064,7 @@ var Charts = (function () {
     s += '<div class="grid g4" style="margin-top:14px">' +
       card('tile_price', '<div class="klabel">Share price</div><div class="kpi">' + F.rs(m.price, 2) + '</div><p>' + F.dateLong(m.price_date) + '</p>') +
       card('tile_iv', '<div class="klabel">Fair value, base case</div><div class="kpi" id="v-iv">' + F.rs(v.iv.base) + '</div><p id="v-iv-p">Range ' + F.rs(v.iv.bear) + ' to ' + F.rs(v.iv.bull) + ' per share</p>') +
-      card('tile_upside', '<div class="klabel">Upside to fair value</div><div class="kpi ' + sign(v.upside) + '" id="v-up">' + F.pct(v.upside * 100, 0, true) + '</div><p>Fair value against price</p>') +
+      card('tile_upside', '<div class="klabel">Upside to fair value</div><div class="kpi ' + sign(v.upside) + '" id="v-up" style="color:' + tone(v.upside / 0.5) + '">' + F.pct(v.upside * 100, 0, true) + '</div><p>Fair value against price</p>') +
       (D.cards.tile_yield ? card('tile_yield', '<div class="klabel">Dividend yield</div><div class="kpi">' + F.pct(v.div_yield_pct, 1) + '</div><p>Paid in the last 12 months: ' + F.rs(v.ttm_dps, 2) + ' per share</p>') : '') + '</div>';
     s += '<div style="margin-top:18px"><h3>Price and fair value over time</h3>' + chartBlock() + '</div>';
     var rev = D.cards.reverse_dcf ? card('reverse_dcf', '<h3>What the price already assumes</h3><p>' + E(D.cards.reverse_dcf.line) + '</p>') : '';
@@ -1054,7 +1084,7 @@ var Charts = (function () {
     var q = D.quality, s = '<div class="grid g3 w4">';
     q.items.forEach(function (it) {
       var sc = it.score;
-      s += card(it.card, '<h3>' + E(it.label) + '</h3><div class="kpi">' + F.n(sc, 0) + '<small> out of 10</small></div><div class="bar" aria-hidden="true"><i style="width:' + (sc * 10) + '%"></i></div>' +
+      s += card(it.card, '<h3>' + E(it.label) + '</h3><div class="kpi">' + F.n(sc, 0) + '<small> out of 10</small></div><div class="bar" aria-hidden="true"><i style="width:' + (sc * 10) + '%;background:' + tone((sc - 5) / 4) + '"></i></div>' +
         '<p style="margin-top:8px">' + E(it.one_line) + '</p><p><b>Counts for ' + F.n((it.weight || 0) * 100, 0) + '% of quality</b></p>');
     });
     return s + '</div>' + (q.overall !== null && q.overall !== undefined ? '<p style="margin-top:12px">Weighted business quality: <b>' + F.n(q.overall, 2) + ' out of 10</b>.</p>' : '');
@@ -1079,6 +1109,7 @@ var Charts = (function () {
       if (p.series && p.series.length) s += '<div class="grid gs" style="margin-top:14px">' + p.series.map(function (x) { return '<div class="panel"><div class="klabel">' + ttl(x.label, x.unit) + '</div><div class="chart" id="ps-' + E(x.key) + '"></div></div>'; }).join('') + '</div>';
       if (p.cases && p.cases.length) s += '<div class="tscroll"><table><thead><tr><th>Assumption</th><th>Low value (₹)</th><th>Base value (₹)</th><th>High value (₹)</th></tr></thead><tbody>' + p.cases.map(function (r) { return '<tr><td>' + E(r.label) + '</td><td>' + F.n(r.bear, 0) + '</td><td>' + F.n(r.base, 0) + '</td><td>' + F.n(r.bull, 0) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       if (p.views) s += '<div class="tscroll"><table><thead><tr><th>View</th><th>Base value (₹ per share)</th><th>Change</th></tr></thead><tbody>' + p.views.map(function (v, i) { return '<tr><td>' + E(v.case) + '</td><td>' + F.n(v.base, 0) + '</td><td>' + (i ? F.pct((v.base / p.views[0].base - 1) * 100, 0, true) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      if (p.grid) s += '<div class="tscroll"><table><thead><tr>' + p.grid.heads.map(function (h) { return '<th>' + E(h) + '</th>'; }).join('') + '</tr></thead><tbody>' + p.grid.rows.map(function (r) { return '<tr><td>' + r.map(E).join('</td><td>') + '</td></tr>'; }).join('') + '</tbody></table></div>';
       (p.notes || []).forEach(function (n) { s += '<p class="note">' + E(n) + '</p>'; });
       if (p.leases && p.leases.length) s += '<div class="tscroll"><table><thead><tr><th>Mine lease</th><th>Expires</th></tr></thead><tbody>' + p.leases.map(function (l) { return '<tr><td>' + E(l.mine) + '</td><td>' + E(l.expires) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       if (p.table && p.table.length && p.table[0].price_change !== undefined) {
@@ -1151,7 +1182,6 @@ var Charts = (function () {
     if (d.dps) s += '<div class="panel"><div class="klabel">Dividend per share (₹), year to March</div><div class="chart" id="dv-dps"></div><div class="legend"><span><i class="box" style="background:var(--c1)"></i>Year</span><span><i class="box" style="background:var(--c2)"></i>▼ Year with a cut of more than 10%</span></div></div>';
     if (d.payout) s += '<div class="panel"><div class="klabel">Payout (% of profit), year to March</div><div class="chart" id="dv-pay"></div></div>';
     if (d.yield_history && d.yield_history.some(function (r) { return r.yield > 0; })) s += '<div class="panel"><div class="klabel">Dividend yield (% of price), last 12 months</div><div class="chart" id="dv-yield"></div></div>';
-    if (d.cover && Object.keys(d.cover).length) s += '<div class="panel"><div class="klabel">Free cash against dividends paid (times)</div><div class="chart" id="dv-cover"></div></div>';
     s += '</div>';
     return s;
   }
@@ -1369,7 +1399,7 @@ var Charts = (function () {
     var ivb = ch ? r.iv : D.verdict.iv, zone = ch && r.zone ? r.zone.zone : (D.verdict.zone || (defaults.zone && defaults.zone.zone));
     if ($('#v-iv')) {
       $('#v-iv').textContent = F.rs(ivb.base); $('#v-iv-p').textContent = (ch ? 'Your range ' : 'Range ') + F.rs(ivb.bear) + ' to ' + F.rs(ivb.bull) + ' per share';
-      var up = ch ? r.upside : D.verdict.upside; $('#v-up').textContent = F.pct(up * 100, 0, true); $('#v-up').className = 'kpi ' + sign(up);
+      var up = ch ? r.upside : D.verdict.upside; $('#v-up').textContent = F.pct(up * 100, 0, true); $('#v-up').className = 'kpi ' + sign(up); $('#v-up').style.color = tone(up / 0.5);
       var zb = $('#v-zone'); zb.className = 'zone-badge zone-' + zone; zb.innerHTML = '<span aria-hidden="true">' + (ZI[zone] ? ZI[zone].icon : '') + '</span> ' + (ZN[zone] || '') + (ch ? ' (your assumptions)' : '');
       $('#v-zone-p').textContent = ZP[zone] || '';
       ['#v-iv', '#v-up'].forEach(function (s) { $(s).closest('.card').style.background = ch ? 'var(--amber-bg)' : ''; });
@@ -1492,7 +1522,7 @@ var Charts = (function () {
   }
   function initSliders() {
     var host = $('#sliders'); if (!host) return;
-    var s = slRow('r', 'Return you require, a year', SL.r, true) + slRow('g1', 'Growth at first, a year', SL.g1, true) + slRow('years', 'How many years that growth lasts', SL.years, false, 'years');
+    var s = slRow('r', 'Return you require, a year', SL.r, true) + slRow('g1', 'Growth at first, a year', SL.g1, true) + slRow('years', SL.years.label || 'How many years that growth lasts', SL.years, false, 'years');
     if (SL.commodity) s += slRow('commodity', 'One-time change in ' + SL.commodity.label.charAt(0).toLowerCase() + SL.commodity.label.slice(1), SL.commodity, false);
     host.innerHTML = s + slRow('mos', 'Margin of safety', SL.mos, true);
     $('#sliders-more').innerHTML = slRow('gT', 'Growth after that, a year, for ever', SL.gT, true) + '<h4>Weight of each method</h4>' +
@@ -1639,7 +1669,6 @@ var Charts = (function () {
       if (d.dps && $('#dv-dps')) { var ks2 = Object.keys(d.dps), cuts = d.cuts || []; Charts.bars($('#dv-dps'), { cats: ks2, vals: ks2.map(function (x) { return d.dps[x]; }), colors: ks2.map(function (x) { return cuts.indexOf(x) >= 0 ? 'var(--c2)' : 'var(--c1)'; }), unit: '₹ per share', fmt: function (v) { return F.n(v, 2); }, h: 220, label: 'Dividend per share by year' }); }
       if (d.payout && $('#dv-pay')) { var k3 = Object.keys(d.payout); Charts.bars($('#dv-pay'), { cats: k3, vals: k3.map(function (x) { return d.payout[x]; }), unit: '% of profit', fmt: function (v) { return F.n(v, 0); }, h: 220, label: 'Payout by year', ref: d.payout_floor ? { value: d.payout_floor.value * 100, label: 'Minimum ' + F.n(d.payout_floor.value * 100, 0) } : null }); }
       if (d.yield_history && d.yield_history.length && $('#dv-yield')) Charts.line($('#dv-yield'), { xs: d.yield_history.map(function (r) { return r.month + '-01'; }), ys: d.yield_history.map(function (r) { return r.yield; }), unit: '% of price', fmt: function (v) { return F.n(v, 1); }, label: 'Dividend yield' });
-      if (d.cover && $('#dv-cover')) { var k4 = Object.keys(d.cover); Charts.bars($('#dv-cover'), { cats: k4, vals: k4.map(function (x) { return d.cover[x]; }), unit: 'times', fmt: function (v) { return F.n(v, 2); }, h: 220, label: 'Free cash over dividends', ref: { value: 1, label: 'Just covered' } }); }
     }
   }
 

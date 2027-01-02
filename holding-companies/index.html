@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Holding companies side by side</title>
+<script>try { if (localStorage.getItem("eqa-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) { /* stay light */ }</script>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="They do almost nothing themselves. They own shares of other companies and pass the dividends on. Their own shares usually cost far less than the shares they hold.">
+<meta property="og:title" content="Holding companies side by side">
+<meta property="og:description" content="They do almost nothing themselves. They own shares of other companies and pass the dividends on. Their own shares usually cost far less than the shares they hold.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M7 23V16M13 23V11M19 23V14M25 23V8' stroke='white' stroke-width='3.5'/%3E%3C/svg%3E">
+<style>
+:root { color-scheme: light; --plane: #f6f6f6; --surface: #fff; --ink: #191919; --line: #d6d6d6; --blue: #1a66c2; --buy: #1f6f3d; --hold: #8a5a00; --sell: #b3261e; --head: #e4eefb; }
+:root[data-theme="dark"] { color-scheme: dark; --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --line: #474747; --blue: #6aa9f4; --buy: #2c7d4a; --hold: #946200; --sell: #bf3a31; --head: #152538; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--plane); color: var(--ink); font: 18px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1500px; margin: 0 auto; padding: 28px 20px 48px; }
+a { color: var(--blue); }
+h1 { font-size: 36px; line-height: 1.15; margin: 14px 0 8px; }
+h2 { font-size: 24px; margin: 30px 0 6px; }
+h3 { font-size: 20px; margin: 0 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+p { margin: 0 0 8px; max-width: 75ch; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-top: 18px; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { padding: 12px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+td { white-space: nowrap; }
+thead th { background: var(--head); font-size: 16px; line-height: 1.25; vertical-align: bottom; min-width: 92px; }
+th:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); min-width: 170px; }
+thead th:first-child { background: var(--head); }
+td:nth-child(2), thead th:nth-child(2) { text-align: left; }
+.grp th { background: var(--plane); text-align: left; padding: 8px 10px; }
+.grp span { position: sticky; left: 10px; }
+tbody:last-child tr:last-child > * { border-bottom: 0; }
+.view { display: inline-block; color: #fff; font-weight: 700; font-size: 17px; padding: 3px 12px; border-radius: 6px; white-space: nowrap; }
+.view.buy { background: var(--buy); } .view.hold { background: var(--hold); } .view.sell { background: var(--sell); }
+ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+footer { margin-top: 30px; font-size: 17px; }
+@media (max-width: 720px) { main { padding: 18px 14px 32px; } h1 { font-size: 30px; } ul { grid-template-columns: 1fr; } th:first-child { min-width: 128px; } }
+</style>
+</head>
+<body>
+<main>
+<a href="../">← All companies</a>
+<h1>Holding companies side by side</h1>
+<p>They do almost nothing themselves. They own shares of other companies and pass the dividends on. Their own shares usually cost far less than the shares they hold. Prices of 31 December 2026.</p>
+<div class="wrap" tabindex="0" role="region" aria-label="Comparison table">
+<table><thead><tr><th scope="col">Company</th><th scope="col">Our view</th><th scope="col">Price (₹)</th><th scope="col">Our fair value (₹)</th><th scope="col">Price vs value</th><th scope="col">Buy below (₹)</th><th scope="col">Quality (out of 10)</th><th scope="col">Price as % of the market value of what it owns</th><th scope="col">Usual, last 10 years (%)</th><th scope="col">Return from dividends at this price (% a year)</th><th scope="col">Dividend yield (%)</th><th scope="col">Usual payout (% of profit)</th></tr></thead><tbody><tr class="grp"><th colspan="12" scope="colgroup"><span>Holding companies</span></th></tr><tr><th scope="row"><a href="../bajajniv/">Bajaj Nivesh</a></th><td><span class="view buy">Buy slowly</span></td><td>12,607</td><td>13,436</td><td>6% below</td><td>10,663</td><td>7.8</td><td>36</td><td>32</td><td>13</td><td>1.7</td><td>84</td></tr><tr><th scope="row"><a href="../balmerinv/">Balmer Lawrie Investments</a></th><td><span class="view sell">Sell</span></td><td>64</td><td>58</td><td>11% above</td><td>42</td><td>6.2</td><td>78</td><td>62</td><td>12</td><td>6.7</td><td>88</td></tr></tbody></table>
+</div>
+<h2>Holding companies</h2><ul><li><h3><a href="../bajajniv/">Bajaj Nivesh</a> <span class="view buy">Buy slowly</span></h3><p><strong>Best thing:</strong> Four strong Bajaj companies in one share, with almost no costs.</p><p><strong>Main worry:</strong> You only ever get the dividends, and the yield is low.</p></li><li><h3><a href="../balmerinv/">Balmer Lawrie Investments</a> <span class="view sell">Sell</span></h3><p><strong>Best thing:</strong> A high dividend yield, with nearly every rupee of income passed on.</p><p><strong>Main worry:</strong> One slow-growing company, no independent directors, and weak controls.</p></li></ul>
+<footer>Our view compares today's price with our fair value: <strong>Buy slowly</strong> means a fair price, <strong>Hold</strong> means keep but do not add, <strong>Sell</strong> means the price is above our best case. Personal research, not investment advice.</footer>
+</main>
+</body>
+</html>
